@@ -3,7 +3,12 @@
     "nuke": {
       "type": "stdio",
       "command": "C:/Program Files/Nuke15.1v3/python.exe",
-      "args": ["C:/git/nuke/NukeAssistant/nuke_mcp_server.py"]
+      "args": [
+        "C:/git/nuke/NukeAssistant/nuke_mcp_server.py"
+      ],
+      "env": {
+        "NUKE_EXE": "C:/Program Files/Nuke15.1v3/Nuke15.1.exe"
+      }
     }
   }
 }

@@ -20,27 +20,32 @@ The bridge also targets PySide6 for Nuke 16.
 
 ## Setup (VS Code / Claude Code)
 
-1. **Open this folder in Claude Code** (VS Code extension, desktop app or CLI) and
-   approve the `nuke` server when asked. [.mcp.json](.mcp.json) starts it with Nuke's Python:
-   ```json
-   "command": "C:/Program Files/Nuke15.1v3/python.exe",
-   "args": ["C:/git/nuke/NukeAssistant/nuke_mcp_server.py"]
-   ```
-   Different Nuke version or folder? Change these paths (Nuke 15 or newer, which
-   ships Python 3.10+). Any Python 3.10+ works too.
-2. **Load the bridge in your Nuke** (so Claude can work in the Nuke you have open):
-   ```
-   "C:\Program Files\Nuke15.1v3\python.exe" install_nuke_plugin.py
-   ```
-   This adds one `nuke.pluginAddPath(...)` line to `~/.nuke/init.py`
-   (`--uninstall` removes it). Restart Nuke: the bridge starts automatically and a
-   **NukeAssistant** menu appears (Start / Stop / Status; `NUKE_MCP_AUTOSTART=0` turns
-   autostart off).
+1. **Double-click [install.bat](install.bat).** A small window opens. Pick your Nuke
+   (15 or newer: the installs in `C:\Program Files` are listed, **Browse...** for others),
+   tick what to set up, and click **Install**. Each option shows what's set now.
+   - **Claude Code** writes the `nuke` server into [.mcp.json](.mcp.json) with that
+     Nuke's `python.exe` and this folder's paths (other servers in `.mcp.json` are kept).
+   - **Load the bridge in the Nuke you open yourself** adds one `nuke.pluginAddPath(...)`
+     line to `~/.nuke/init.py`. After restarting Nuke the bridge starts automatically and
+     a **NukeAssistant** menu appears (Start / Stop / Status; `NUKE_MCP_AUTOSTART=0`
+     turns autostart off). Untick it if Claude should only use Nuke sessions it starts
+     itself with `launch_nuke`, which loads the bridge on its own.
 
-   Skip this step if Claude should only use Nuke sessions it starts itself with
-   `launch_nuke`, which loads the bridge on its own.
+   **Uninstall** removes the ticked parts again. Run it again after moving this folder
+   or installing a newer Nuke.
 
-Other MCP clients (e.g. Claude Desktop) use the same `command` and `args`.
+   Without the window (scripts, macOS/Linux via `install.py` with Nuke's Python):
+   ```
+   install.bat --plugin | --no-plugin    # newest Nuke 15+ in Program Files
+   install.bat "D:\Apps\Nuke16.0v2"      # a Nuke somewhere else (folder, exe or python.exe)
+   install.bat --uninstall               # --no-mcp / --no-plugin keep that part
+   ```
+2. **Open this folder in Claude Code** (VS Code extension, desktop app or CLI) and
+   approve the `nuke` server when asked. If it's already open, run `/mcp` or reload
+   the window.
+
+Other MCP clients (e.g. Claude Desktop) use the same `command`, `args` and `env` as
+the `nuke` entry in `.mcp.json`.
 
 ## Tools (57)
 
@@ -116,6 +121,7 @@ nuke_plugin/                 # goes on NUKE_PATH
     server.py                # socket server + main-thread executors
     registry.py, utils.py    # command registry, knob/node helpers
     commands/                # session, script, nodes, knobs, graph, render, code, catalog, ui
+install.bat, install.py      # writes .mcp.json, optionally ~/.nuke/init.py
 nuke_mcp_server.py           # MCP server entry point (what .mcp.json runs)
 src/nuke_mcp/
   server.py                  # the 57 tools
