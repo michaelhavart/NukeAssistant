@@ -68,15 +68,25 @@ Design notes:
 modified flag.
 - `capture_screen` reads screen pixels (Nuke's Viewer/DAG are OpenGL), so it refuses
 unless Nuke is the foreground window — it can never capture other applications.
-- Tools don't pull Nuke to the front. When Nuke is in the background, render progress
-dialogs stay off screen and other windows open without taking focus. If Nuke takes the
-foreground anyway, the bridge gives it straight back, unless you just clicked or typed,
-in which case it assumes you switched to Nuke yourself. When you're working in Nuke,
-nothing changes.
+- Tools don't pull Nuke to the front, and the app you're working in keeps focus. While a
+tool runs with Nuke in the background (and for 2 s after, for Nuke's delayed UI
+updates), the bridge locks the foreground (`LockSetForegroundWindow`), so Nuke's own
+activations (render progress, `view_node`, opening a script) are refused. The app in
+front can still switch between its own windows, and Windows drops the lock as soon as
+you click or press Alt. If Nuke gets in front anyway, the bridge hands the foreground
+straight back and restores Nuke's place in the window stack. Clicking Nuke or its
+taskbar button, or Alt+Tab, counts as switching to Nuke yourself; typing elsewhere
+doesn't. When you're working in Nuke, nothing changes. `focus.history` in Nuke's
+Script Editor lists the bridge's recent focus decisions.
 - `collapse_to_group` uses its own implementation everywhere: Nuke's `collapseToGroup`
 is GUI-only and can open a modal "Group Output" question. `expand_group` has a
 terminal-mode implementation.
 - `launch_nuke` starts Nuke with a hidden console, so Frame Server workers don't open console windows.
+- "Restore autosave?" questions never block Claude. Sessions started by `launch_nuke` skip
+autosaves at startup and keep their own untitled autosave in a separate file
+(`.nukeassistant.autosave`), so the crash recovery of your own Nuke is never overwritten.
+`open_script` skips a newer autosave in any session and names it in its result (the file
+is kept). Your own Nuke still asks at startup as usual.
 
 ## Configuration
 

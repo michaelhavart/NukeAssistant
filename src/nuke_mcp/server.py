@@ -190,7 +190,11 @@ async def new_script(force: bool = False) -> str:
 
 @_tool(destructive=True)
 async def open_script(path: str, force: bool = False) -> str:
-    """Open a .nk script, replacing the current one (force=true discards unsaved changes)."""
+    """Open a .nk script, replacing the current one (force=true discards unsaved changes).
+
+    A newer autosave is not loaded (no "Restore autosave?" dialog); the result then
+    names it in autosave_skipped. Tell the user, since it may hold unsaved work.
+    """
     return _json(await _call("open_script", timeout=600, path=path, force=force))
 
 

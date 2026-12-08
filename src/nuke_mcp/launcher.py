@@ -82,6 +82,8 @@ def launch(mode: str, script: str | None, variant: str, port: int) -> tuple[subp
     env["NUKE_PATH"] = os.pathsep.join(p for p in (str(plugins), env.get("NUKE_PATH", "")) if p)
     env["NUKE_MCP_PORT"] = str(port)
     env["NUKE_MCP_AUTOSTART"] = "1"
+    # Tells the bridge this session is ours: never stop on "Restore autosave?" questions.
+    env["NUKE_MCP_LAUNCHED"] = "1"
 
     flags = {"nuke": [], "nukex": ["--nukex"], "nukestudio": ["--studio"]}[variant]
     if mode == "headless":

@@ -4,6 +4,7 @@ import os
 
 import nuke
 
+from ..autosave import skipping_autosave
 from ..registry import command
 from ..utils import (
     BridgeError,
@@ -41,14 +42,26 @@ def new_script(force=False):
 
 @command()
 def open_script(path, force=False):
-    """Replace the current script with the .nk file at ``path``."""
+    """Replace the current script with the .nk file at ``path``.
+
+    A newer autosave of the script is not loaded (Nuke would stop on a modal
+    question); its path is returned as ``autosave_skipped`` and the file is kept.
+    """
     path = norm_path(path)
     if not os.path.isfile(path):
         raise BridgeError("Script not found: %s" % path)
     _guard_modified(force)
-    nuke.scriptClear()
-    nuke.scriptOpen(path)
-    return {"script": _script_path(), "top_level_nodes": len(nuke.root().nodes())}
+    with skipping_autosave() as skipped:
+        nuke.scriptClear()
+        nuke.scriptOpen(path)
+    result = {"script": _script_path(), "top_level_nodes": len(nuke.root().nodes())}
+    if skipped:
+        result["autosave_skipped"] = skipped[0]
+        result["note"] = (
+            "Opened the saved script; its autosave is newer and was not loaded. To use the "
+            "autosave instead, open_script that file, then save_script(path=<the script>)."
+        )
+    return result
 
 
 @command(undo=True)

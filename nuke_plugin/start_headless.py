@@ -15,6 +15,9 @@ if HERE not in sys.path:
 import nuke  # noqa: E402
 
 import nuke_mcp_bridge  # noqa: E402
+from nuke_mcp_bridge import autosave  # noqa: E402
+
+autosave.install()  # no-op when the plugin's init.py already did it
 
 
 def _parse(argv):
